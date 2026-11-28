@@ -44,3 +44,11 @@ Jalankan `node --test order-contract.test.mjs`. Fixture mencakup Matematika SD 4
 ### Pengujian browser dengan mock
 
 Jalankan `node order-form.browser.test.mjs` dengan `BROWSER_PATH` menunjuk ke executable Chrome atau Edge. Tes memuat halaman di server lokal dan mengganti fetch Supabase di browser. Cakupan viewport adalah 320, 360, 375, 390, 430, 768, dan 1280 px. Tidak diperlukan token atau sambungan Supabase produksi.
+
+### Kandidat integrasi katalog Edge
+
+`catalog-edge.mjs` menyiapkan respons katalog dan guard tiga SKU baru. Modul ini belum dipasang pada fungsi produksi. Impor bersama `order-contract.mjs` setelah source fungsi aktual tersedia. Panggil `catalogResponse` pada GET setelah pemeriksaan origin yang berlaku. Pertahankan handler OPTIONS yang ada dan verifikasi preflight POST JSON dari origin GitHub Pages. Panggil `rejectUnavailableProduct` setelah kode lama membaca `form_data`, sebelum konsumsi token atau pembuatan pesanan. Kembalikan respons jika guard memberi respons. Jika hasilnya null, teruskan jalur lama beserta validasi SKU, token dan transaksinya.
+
+Pembaca manifest harus memakai snapshot yang disinkronkan dari katalog V22 pada host Docker, dengan writer yang terautentikasi, penggantian snapshot atomik, dan penolakan snapshot kedaluwarsa. Proyeksikan hanya empat field publik sebelum publikasi. Format sumber Docker dan transport sinkronisasi masih menunggu pemeriksaan lingkungan. Kredensial penyimpanan tetap di server.
+
+`node --test catalog-edge.test.mjs order-contract.test.mjs` menguji modul lokal. Untuk verifikasi staging, uji GET dengan Origin halaman penjualan, OPTIONS untuk POST dengan `content-type`, POST ketiga SKU baru serta SKU lama, dan aturan token sekali pakai. GET produksi dari navigasi langsung mengembalikan pesan origin ditolak. GET dan OPTIONS dari shell gagal tersambung sehingga status dan header lintas origin belum terukur.
