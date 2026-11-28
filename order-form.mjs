@@ -4,6 +4,8 @@ const endpoint = 'https://mirsmzdkyeoudywujypy.supabase.co/functions/v1/submit-o
 const byId = id => document.getElementById(id);
 const form = byId('orderForm');
 const sections = [...form.querySelectorAll('section')];
+const productFields = byId('productFields');
+const classChoices = byId('gradeList').querySelector('.cards');
 const [year, level, subject, grade, grades, next, back, submit, status, coverage, catalogStatus, reload] =
   ['academic_year','level','subject','grade','gradeList','next','back','submitButton','summary',
     'coverage','catalogStatus','reloadCatalog'].map(byId);
@@ -16,7 +18,12 @@ let locked = false;
 function message(text, kind = 'error') {
   status.textContent = text;
   status.className = text ? 'status show ' + kind : 'status';
-  if (text) status.focus();
+  if (text) reveal(status);
+}
+
+function reveal(element) {
+  element.focus({ preventScroll: true });
+  element.scrollIntoView({ block: 'nearest' });
 }
 
 function options(select, values) {
@@ -56,7 +63,7 @@ function drawProducts() {
   byId('subjectField').hidden = subject.disabled = isClass;
   byId('gradeField').hidden = grade.disabled = multi;
   grades.hidden = grades.disabled = !multi;
-  grades.firstElementChild.nextElementSibling.replaceChildren(...classOptions.map(value => {
+  classChoices.replaceChildren(...classOptions.map(value => {
     const label = document.createElement('label');
     label.className = 'choice';
     const input = document.createElement('input');
@@ -75,7 +82,7 @@ function drawProducts() {
 
 async function loadCatalog() {
   products = [];
-  byId('productFields').disabled = next.disabled = submit.disabled = true;
+  productFields.disabled = next.disabled = submit.disabled = true;
   reload.hidden = true;
   catalogStatus.textContent = 'Memuat katalog produk…';
   try {
@@ -85,11 +92,14 @@ async function loadCatalog() {
     if (!products.length) throw new Error();
     options(year, [...new Set(products.map(row => row.academic_year))].sort().reverse());
     drawProducts();
-    byId('productFields').disabled = next.disabled = submit.disabled = false;
-    catalogStatus.textContent = '';
-  } catch {
+    productFields.disabled = next.disabled = submit.disabled = false;
+    catalogStatus.textContent = 'Katalog siap. Pilih produk untuk melanjutkan.';
+  } catch (error) {
     products = [];
-    catalogStatus.textContent = 'Katalog produk belum dapat dimuat. Periksa koneksi, lalu muat ulang katalog.';
+    const reason = error instanceof TypeError || error.name === 'TimeoutError'
+      ? 'Periksa koneksi internet.'
+      : 'Katalog belum tersedia dari server atau datanya belum dapat dibaca.';
+    catalogStatus.textContent = reason + ' Pemilihan produk dan Lanjut akan aktif setelah katalog tersedia.';
     reload.hidden = false;
   }
 }
@@ -133,7 +143,7 @@ function showStep(index) {
   submit.hidden = !next.hidden;
   if (index === 3) updateReview();
   message('');
-  sections[index].querySelector('h2').focus();
+  reveal(sections[index].querySelector('h2'));
 }
 
 function clearError(field) {
@@ -171,13 +181,15 @@ function validStep(index) {
     }
   }
   if (firstInvalid) {
-    firstInvalid.focus();
+    if (index !== step) showStep(index);
+    reveal(firstInvalid);
     return false;
   }
   if (index === 0) {
     try {
       validateProduct(products, productData());
     } catch (error) {
+      if (index !== step) showStep(index);
       message(error.message);
       return false;
     }
@@ -189,14 +201,9 @@ form.addEventListener('input', event => {
   if (event.target.id) clearError(event.target);
   if (step === 3 && !locked) updateReview();
 });
-byId('productFields').addEventListener('change', event => {
-  if (event.target.closest('#gradeList')) return;
-  if (event.target === year || event.target === level || event.target.name === 'package_code') subject.value = '';
-  if (event.target !== grade) {
-    grade.value = '';
-    grades.querySelectorAll('input').forEach(input => input.checked = false);
-  }
-  drawProducts();
+productFields.addEventListener('change', event => {
+  if (!event.target.closest('#gradeList')) drawProducts();
+  if (status.classList.contains('error')) message('');
 });
 reload.addEventListener('click', loadCatalog);
 next.addEventListener('click', () => { if (validStep(step)) showStep(step + 1); });
@@ -204,10 +211,7 @@ back.addEventListener('click', () => showStep(step - 1));
 form.addEventListener('submit', async event => {
   event.preventDefault();
   if (step !== 3 || sending || locked || !products.length) return;
-  for (const index of sections.keys()) {
-    if (index !== step) showStep(index);
-    if (!validStep(index)) return;
-  }
+  if (!sections.every((_, index) => validStep(index))) return;
   let form_data;
   try {
     form_data = { ...identity(), ...validateProduct(products, productData()) };

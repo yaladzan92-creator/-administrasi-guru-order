@@ -53,3 +53,8 @@ test('email lama dinormalisasi ke semua alias dengan identitas utuh', () => {
   assert.equal(normalizeBuyerEmail({ customer_email: email }).buyer_email, email);
   assert.throws(() => normalizeBuyerEmail({ buyer_email: 'invalid' }));
 });
+
+test('email sekolah tidak menggantikan email pembeli', () => {
+  assert.throws(() => normalizeBuyerEmail({ school_email: 'sekolah@example.com' }));
+  assert.throws(() => normalizeBuyerEmail({ buyer_email: '', school_email: 'sekolah@example.com' }));
+});

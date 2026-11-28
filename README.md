@@ -40,3 +40,7 @@ Jalankan `node --test order-contract.test.mjs`. Fixture mencakup Matematika SD 4
 2. Dalam staging, tambahkan GET dan CORS ke fungsi yang sama. Untuk tiga SKU baru, validasi ulang identitas dan produk terhadap manifest server sebelum mengeksekusi transaksi lama. Terapkan normalisasi email dalam fungsi dan verifikasi pemetaan ke n8n. Pertahankan jalur SKU lama. Jangan mengganti transaksi token dengan operasi baca dan tulis terpisah.
 3. Uji dengan token staging, termasuk token kedaluwarsa dan terpakai, POST bersamaan dan respons terputus setelah transaksi. Untuk konfirmasi otomatis setelah timeout atau refresh diperlukan kontrak replay dari backend yang bisa mengembalikan pesanan yang sama dengan aman. Frontend saat ini menampilkan status belum terkonfirmasi.
 4. Setelah staging menghasilkan artefak V22 dan mengirimkannya ke email uji, deploy fungsi dan sinkronisasi katalog terlebih dahulu. Publikasikan `index.html`, `order-form.mjs`, dan `order-contract.mjs` bersama setelah GET/POST terverifikasi. Sampai saat itu, pertahankan halaman produksi yang berjalan.
+
+### Pengujian browser dengan mock
+
+Jalankan `node order-form.browser.test.mjs` dengan `BROWSER_PATH` menunjuk ke executable Chrome atau Edge. Tes memuat halaman di server lokal dan mengganti fetch Supabase di browser. Cakupan viewport adalah 320, 360, 375, 390, 430, 768, dan 1280 px. Tidak diperlukan token atau sambungan Supabase produksi.
