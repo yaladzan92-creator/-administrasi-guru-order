@@ -35,10 +35,23 @@ legend{font-weight:800;padding:0;margin-bottom:10px}
   .actions{flex-direction:row;flex-wrap:nowrap;padding-bottom:env(safe-area-inset-bottom)}
   .actions .btn{width:auto;flex:1;padding-inline:8px}
 }
+.brand .monogram{flex:none;background:#dbeafe;color:#173c6e}
+.brand small{line-height:1.45;opacity:1;color:#dbeafe}
+.footer-inner{padding-top:16px}
+@media(max-width:430px){header .hero{padding-top:24px}}
 </style>
 </head>
 <body>
-<header><div class="hero"><h1>Administrasi Guru</h1><p>Pilih produk sesuai kebutuhan, lalu isi identitas untuk dokumen Anda.</p></div></header>
+<header>
+  <div class="top"><div class="brand">
+    <span class="monogram" aria-hidden="true">AC</span>
+    <span>Aladzan Corpora<small>Solusi Administrasi Guru Siap Cetak</small></span>
+  </div></div>
+  <div class="hero">
+    <h1>Administrasi Guru</h1>
+    <p>Produk administrasi pembelajaran digital yang disiapkan sesuai identitas sekolah dan guru.</p>
+  </div>
+</header>
 <main><div class="layout"><form class="form-card" id="orderForm" novalidate>
 <ol class="progress" aria-label="Progres formulir"><li>Pilih Produk</li><li>Sekolah</li><li>Guru</li><li>Tinjau</li></ol>
 <section>
@@ -69,7 +82,9 @@ legend{font-weight:800;padding:0;margin-bottom:10px}
 </section>
 <section hidden><h2 tabindex="-1">Tinjau &amp; Kirim</h2>
 <div class="fields"><div class="field full"><label for="token">Token pembelian <span class="req">*</span></label><input id="token" name="token" autocomplete="off" spellcheck="false" required maxlength="120" placeholder="AG-XXXXXXXXXXXX" aria-describedby="token-help"><span class="hint" id="token-help">Gunakan token dari admin Aladzan Corpora.</span></div>
-<div class="field full"><label for="buyer_email">Email pembeli <span class="req">*</span></label><input id="buyer_email" name="buyer_email" type="email" autocomplete="email" pattern="[^\s@]+@[^\s@]+\.[^\s@]+" maxlength="180" required></div>
+<div class="field"><label for="buyer_name">Nama Pemesan <span class="req">*</span></label><input id="buyer_name" name="buyer_name" autocomplete="name" maxlength="120" required></div>
+<div class="field"><label for="buyer_email">Email pembeli <span class="req">*</span></label><input id="buyer_email" name="buyer_email" type="email" autocomplete="email" pattern="[^\s@]+@[^\s@]+\.[^\s@]+" maxlength="180" required></div>
+<div class="field full"><label for="buyer_phone">Nomor WhatsApp <span class="req">*</span></label><input id="buyer_phone" name="buyer_phone" type="tel" inputmode="tel" autocomplete="tel" pattern="[+0-9 .\(\)\-]{8,22}" maxlength="22" required></div>
 <div class="field full"><label for="notes">Catatan tambahan (opsional)</label><textarea id="notes" name="notes" maxlength="500"></textarea></div></div>
 <dl id="review"></dl>
 <div class="fields"><div class="field full"><label class="check" for="accuracy"><input id="accuracy" name="accuracy" type="checkbox" required><span>Saya menyatakan data yang diisi sudah benar dan memahami bahwa penulisan identitas mengikuti informasi yang saya kirimkan. <span class="req">*</span></span></label></div></div>
@@ -77,6 +92,9 @@ legend{font-weight:800;padding:0;margin-bottom:10px}
 <div class="actions"><button type="button" class="btn btn-secondary" id="back" hidden>Kembali</button><button type="button" class="btn btn-primary" id="next" aria-describedby="catalogStatus" disabled>Lanjut</button><button type="submit" class="btn btn-primary" id="submitButton" hidden disabled>Kirim Pesanan</button></div>
 <div id="summary" class="status" role="status" tabindex="-1" aria-live="polite"></div>
 </form></div></main>
+<footer class="footer"><div class="footer-inner">
+  <div><strong>© 2026 Aladzan Corpora.</strong><p>Solusi Administrasi Guru Siap Cetak.</p></div>
+</div></footer>
 <script>
 {
   const url = new URL(location.href);

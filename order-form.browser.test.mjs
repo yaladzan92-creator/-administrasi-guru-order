@@ -148,10 +148,22 @@ try {
       await hit(card(sku), mobile);
       await wait(`document.querySelector('input[name=package_code]:checked').value === '${sku}'`);
     }
-    await fill('#level', 'SMP');
-    await hit('#gradeList .choice:first-child', mobile);
-    await hit('#gradeList .choice:nth-child(2)', mobile);
-    await wait("document.querySelectorAll('#gradeList input:checked').length === 2");
+    const sku = width === 320 ? 'ADM-SINGLE' : width === 360 ? 'ADM-SD-CLASS' : 'ADM-SUBJECT-MULTI';
+    await hit(card(sku), mobile);
+    const multi = sku === 'ADM-SUBJECT-MULTI';
+    if (multi) {
+      await fill('#level', 'SMP');
+    } else if (sku === 'ADM-SINGLE') {
+      await fill('#level', 'SD');
+      await fill('#subject', 'Matematika');
+    }
+    assert.equal(await js("document.querySelector('header .brand').innerText.includes('Aladzan Corpora')"), true);
+    assert.equal(await js("document.querySelector('footer').innerText.includes('Solusi Administrasi Guru Siap Cetak.')"), true);
+    if (multi) {
+      await hit('#gradeList .choice:first-child', mobile);
+      await hit('#gradeList .choice:nth-child(2)', mobile);
+      await wait("document.querySelectorAll('#gradeList input:checked').length === 2");
+    }
     await hit('#next', mobile);
     await wait(current('Sekolah'));
     await noOverflow();
@@ -159,7 +171,7 @@ try {
     await wait("document.activeElement.id === 'school_name' && document.querySelector('#school_name-error')");
     await hit('#back', mobile);
     await wait(current('Produk'));
-    await wait("document.querySelectorAll('#gradeList input:checked').length === 2");
+    if (multi) await wait("document.querySelectorAll('#gradeList input:checked').length === 2");
     await click('#next');
     for (const [key, value] of Object.entries({
       school_name:'Sekolah Uji', school_npsn:'12345678', school_address:'Jalan Uji',
@@ -178,9 +190,16 @@ try {
     await hit('.check', mobile);
     await wait("document.querySelector('#accuracy').checked");
     await click('#submitButton');
+    await wait("document.activeElement.id === 'buyer_name' && document.querySelector('#buyer_name-error')");
+    assert.equal(await js('requests.length'), 0);
+    await fill('#buyer_name', '  Pemesan Uji  ');
+    await click('#submitButton');
     await wait("document.activeElement.id === 'buyer_email' && document.querySelector('#buyer_email-error')");
     assert.equal(await js('requests.length'), 0);
     await fill('#buyer_email', 'guru@example.com');
+    await fill('#buyer_phone', '081234567890');
+    assert.equal(await js("document.querySelector('#token').value"), tokenize);
+    assert.equal(await js("document.querySelector('#review').innerText.includes('Pemesan Uji')"), true);
     assert.equal(await js("location.search"), '');
     if (mobile) await hit('#submitButton', true);
     else {
@@ -193,7 +212,16 @@ try {
     assert.equal(await js('requests.length'), 1);
     const [body] = await js('requests');
     assert.equal(body.token, tokenize);
-    assert.deepEqual(body.form_data.grades, [7, 8]);
+    const { form_data } = body;
+    assert.equal(form_data.package_code, sku);
+    assert.equal(form_data.academic_year, '2026/2027');
+    assert.equal(form_data.buyer_name, 'Pemesan Uji');
+    assert.equal(form_data.buyer_phone, '081234567890');
+    assert.equal(Object.hasOwn(form_data, 'semester'), false);
+    assert.equal(form_data.level, multi ? 'SMP' : 'SD');
+    assert.equal(form_data.grade, multi ? undefined : 4);
+    assert.equal(form_data.subject, multi ? 'PJOK' : sku === 'ADM-SINGLE' ? 'Matematika' : undefined);
+    assert.deepEqual(form_data.grades, multi ? [7, 8] : undefined);
     for (const field of ['buyer_email', 'email', 'customer_email']) assert.equal(body.form_data[field], 'guru@example.com');
     assert.equal(await js("document.querySelector('#submitButton').disabled"), true);
     console.log(width + 'px passed');
